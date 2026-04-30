@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>NestFlow — Lead Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--bg2:#0d1017;--surface:#111520;--card:#141926;--card2:#181e2e;
+  --border:#1d2538;--border2:#232d45;
+  --accent:#4f8ef7;--accent2:#3b7de8;--accent-glow:rgba(79,142,247,0.18);
+  --green:#23d18b;--green-dim:rgba(35,209,139,0.15);
+  --red:#f05f5f;--red-dim:rgba(240,95,95,0.15);
+  --amber:#f5a623;--amber-dim:rgba(245,166,35,0.15);
+  --purple:#a97ff7;--purple-dim:rgba(169,127,247,0.15);
+  --t1:#e4ebfc;--t2:#8c9ab8;--t3:#4a5778;--t4:#2a3350;
+  --r:14px;--r-sm:9px;--r-xs:6px;
+  --bottom-nav:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;padding-bottom:var(--bottom-nav)}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% -10%,rgba(79,142,247,0.06) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 110%,rgba(169,127,247,0.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* TOPBAR */
+#topbar{position:sticky;top:0;z-index:50;background:rgba(13,16,23,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar-logo{display:flex;align-items:center;gap:9px}
+.logo-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;font-family:'Cabinet Grotesk',sans-serif;color:#fff;flex-shrink:0;box-shadow:0 0 16px rgba(79,142,247,0.3)}
+.logo-name{font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.3px}
+.logo-sub{font-size:9px;color:var(--t3);letter-spacing:.5px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.topbar-badge{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xs);padding:4px 10px;font-size:11px;color:var(--t2)}
+.topbar-badge span{color:var(--accent);font-weight:700}
+.webhook-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xs);padding:6px 10px;font-size:12px;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-family:'Instrument Sans',sans-serif}
+.webhook-btn:hover{border-color:var(--accent);color:var(--accent)}
+.wstatus{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.wstatus.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+.wstatus.off{background:var(--red)}
+
+/* PAGES */
+#content{position:relative;z-index:1}
+.page{display:none;padding:16px;animation:fadeUp .25s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* BOTTOM NAV */
+#bottomNav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(13,16,23,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);height:var(--bottom-nav);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:8px 4px;border-radius:var(--r-sm);transition:all .15s;position:relative;color:var(--t3)}
+.bnav-item.active{color:var(--accent)}
+.bnav-icon{font-size:20px;line-height:1}
+.bnav-label{font-size:10px;font-weight:600;letter-spacing:.3px}
+.bnav-dot{position:absolute;top:6px;right:calc(50% - 14px);background:var(--accent);border-radius:99px;font-size:9px;color:#fff;font-weight:700;padding:1px 5px;min-width:16px;text-align:center;display:none}
+.bnav-dot.show{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-title{font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;letter-spacing:-.3px;margin-bottom:3px}
+.card-sub{font-size:12px;color:var(--t3);margin-bottom:14px}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent 60%);pointer-events:none}
+.stat-glow{position:absolute;top:-15px;right:-15px;width:60px;height:60px;border-radius:50%;opacity:.15;filter:blur(16px)}
+.stat-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;font-weight:600}
+.stat-value{font-family:'Cabinet Grotesk',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.stat-sub{font-size:11px;color:var(--t2);margin-top:5px}
+
+/* FORMS */
+.form-field{margin-bottom:12px}
+.inp-label{font-size:11px;color:var(--t2);font-weight:600;margin-bottom:6px;display:block;letter-spacing:.3px;text-transform:uppercase}
+.inp{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t1);padding:11px 14px;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;width:100%;transition:border .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.inp::placeholder{color:var(--t3)}
+select.inp{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%234a5778' d='M5 7L0 2h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+select.inp option{background:var(--card)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.range-row{display:flex;gap:8px;align-items:center}
+.range-sep{font-size:12px;color:var(--t3);flex-shrink:0;font-weight:700}
+
+/* BUTTONS */
+.btn{cursor:pointer;border:none;border-radius:var(--r-sm);font-family:'Instrument Sans',sans-serif;font-weight:600;transition:all .15s;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:9px 16px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 0 20px rgba(79,142,247,0.25)}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface);color:var(--t1)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid transparent}
+.btn-danger:hover{border-color:var(--red)}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid transparent}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:var(--r-xs)}
+.btn-full{width:100%;justify-content:center;padding:14px;font-size:15px;font-family:'Cabinet Grotesk',sans-serif;font-weight:800;letter-spacing:-.2px}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.pill-green{background:var(--green-dim);color:var(--green)}
+.pill-red{background:var(--red-dim);color:var(--red)}
+.pill-amber{background:var(--amber-dim);color:var(--amber)}
+.pill-blue{background:var(--accent-glow);color:var(--accent)}
+.pill-purple{background:var(--purple-dim);color:var(--purple)}
+
+/* LEAD CARDS */
+.lead-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;transition:border-color .2s;position:relative}
+.lead-card.starred{border-color:rgba(245,166,35,0.35)}
+.lead-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lead-name{font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;letter-spacing:-.2px;margin-bottom:3px}
+.lead-addr{font-size:12px;color:var(--t3);line-height:1.4}
+.lead-star{background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--t3);transition:all .15s;flex-shrink:0;padding:2px}
+.lead-star.active{color:var(--amber)}
+.lead-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rating-chip{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--amber);font-weight:700}
+.reviews-chip{font-size:12px;color:var(--t3)}
+.lead-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lead-action{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .15s;text-decoration:none;font-family:'Instrument Sans',sans-serif}
+.lead-action:hover{border-color:var(--border2);background:var(--card2)}
+.lead-action-icon{font-size:16px;line-height:1}
+.lead-action-label{font-size:9px;color:var(--t3);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.lead-status-bar{display:flex;gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.status-btn{flex:1;text-align:center;padding:5px 3px;border-radius:var(--r-xs);font-size:10px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid var(--border);color:var(--t3);background:transparent;font-family:'Instrument Sans',sans-serif}
+.status-btn.active-new{background:var(--accent-glow);color:var(--accent);border-color:rgba(79,142,247,0.3)}
+.status-btn.active-contacted{background:var(--amber-dim);color:var(--amber);border-color:rgba(245,166,35,0.3)}
+.status-btn.active-followup{background:var(--purple-dim);color:var(--purple);border-color:rgba(169,127,247,0.3)}
+.status-btn.active-closed{background:var(--green-dim);color:var(--green);border-color:rgba(35,209,139,0.3)}
+.lead-notes-wrap{margin-top:10px;display:none}
+.lead-notes-wrap.open{display:block}
+.lead-notes{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t1);padding:10px 12px;font-family:'Instrument Sans',sans-serif;font-size:13px;outline:none;resize:none;height:72px;transition:border .15s}
+.lead-notes:focus{border-color:var(--accent)}
+.lead-notes::placeholder{color:var(--t3)}
+.notes-save{margin-top:6px;width:100%}
+
+/* SEARCH + FILTER BAR */
+.search-filter-bar{display:flex;gap:8px;margin-bottom:12px}
+.search-filter-bar .inp{flex:1}
+.filter-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-ms-overflow-style:none;scrollbar-width:none}
+.filter-scroll::-webkit-scrollbar{display:none}
+.fchip{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 13px;font-size:11px;font-weight:600;color:var(--t3);cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;font-family:'Instrument Sans',sans-serif}
+.fchip.active{background:var(--accent-glow);color:var(--accent);border-color:rgba(79,142,247,0.3)}
+.fchip.fstar.active{background:var(--amber-dim);color:var(--amber);border-color:rgba(245,166,35,0.3)}
+.fchip.fhigh.active{background:var(--green-dim);color:var(--green);border-color:rgba(35,209,139,0.3)}
+.fchip.fmed.active{background:var(--amber-dim);color:var(--amber);border-color:rgba(245,166,35,0.3)}
+.fchip.flow.active{background:var(--red-dim);color:var(--red);border-color:rgba(240,95,95,0.3)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:48px 20px}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-title{font-family:'Cabinet Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--t2);margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--t3);line-height:1.6}
+
+/* HISTORY */
+.session-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.session-title{font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:800;margin-bottom:3px}
+.session-meta{font-size:11px;color:var(--t3);margin-bottom:10px}
+.session-actions{display:flex;gap:6px}
+
+/* TIP */
+.tip{background:var(--accent-glow);border:1px solid rgba(79,142,247,0.2);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;margin-bottom:14px}
+.tip-icon{color:var(--accent);font-weight:900;font-size:13px;flex-shrink:0;margin-top:1px}
+.tip-text{font-size:12px;color:var(--t2);line-height:1.6}
+.tip-text strong{color:var(--t1)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(7,9,15,0.85);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--r) var(--r) 0 0;padding:24px;width:100%;max-width:480px;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:36px;height:4px;border-radius:99px;background:var(--border2);margin:0 auto 20px}
+.modal-title{font-family:'Cabinet Grotesk',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:5px}
+.modal-sub{font-size:13px;color:var(--t3);margin-bottom:18px;line-height:1.6}
+.modal-footer{display:flex;gap:8px;margin-top:18px}
+.modal-cancel{flex:1;background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t2);font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:600;padding:12px;cursor:pointer}
+.modal-save{flex:2;background:var(--accent);border:none;border-radius:var(--r-sm);color:#fff;font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:700;padding:12px;cursor:pointer;box-shadow:0 0 20px rgba(79,142,247,0.25)}
+
+/* TOASTS */
+#toasts{position:fixed;top:76px;right:12px;z-index:200;display:flex;flex-direction:column;gap:6px;max-width:280px}
+.toast{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:8px;animation:toastIn .25s ease;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+.toast.success{border-color:rgba(35,209,139,0.3);color:var(--green)}
+.toast.error{border-color:rgba(240,95,95,0.3);color:var(--red)}
+.toast.info{border-color:rgba(79,142,247,0.3);color:var(--accent)}
+@keyframes toastIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+
+/* SPINNER */
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* DESKTOP */
+@media(min-width:768px){
+  body{padding-bottom:0}
+  #bottomNav{display:none}
+  #desktopSidebar{display:flex}
+  #app{display:flex}
+  #mainWrap{margin-left:240px;flex:1}
+}
+@media(max-width:767px){
+  #desktopSidebar{display:none}
+}
+
+/* DESKTOP SIDEBAR */
+#desktopSidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;z-index:40;flex-direction:column;display:none}
+.ds-logo{padding:24px 20px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.ds-logo-icon{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;font-family:'Cabinet Grotesk',sans-serif;color:#fff;box-shadow:0 0 20px rgba(79,142,247,0.3)}
+.ds-logo-text{font-family:'Cabinet Grotesk',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.4px}
+.ds-logo-sub{font-size:10px;color:var(--t3);letter-spacing:.5px}
+.ds-nav{flex:1;padding:16px 10px;display:flex;flex-direction:column;gap:3px}
+.ds-section{font-size:10px;color:var(--t3);letter-spacing:1.2px;padding:10px 10px 6px;text-transform:uppercase;font-weight:600}
+.ds-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-sm);cursor:pointer;transition:all .15s;color:var(--t2);font-size:13.5px;font-weight:500;position:relative;border:1px solid transparent}
+.ds-item:hover{background:rgba(255,255,255,0.04);color:var(--t1)}
+.ds-item.active{background:var(--accent-glow);color:var(--accent);border-color:rgba(79,142,247,0.2)}
+.ds-item.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:99px}
+.ds-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:1px 7px;border-radius:99px;font-weight:700}
+.ds-footer{padding:14px 10px;border-top:1px solid var(--border)}
+.ds-webhook{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;cursor:pointer;transition:all .15s}
+.ds-webhook:hover{border-color:var(--accent)}
+.ds-webhook-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.ds-webhook-url{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- DESKTOP SIDEBAR -->
+<div id="desktopSidebar">
+  <div class="ds-logo">
+    <div class="ds-logo-icon">NF</div>
+    <div>
+      <div class="ds-logo-text">NestFlow</div>
+      <div class="ds-logo-sub">Lead Engine</div>
+    </div>
+  </div>
+  <div class="ds-nav">
+    <div class="ds-section">Search</div>
+    <div class="ds-item active" onclick="showPage('search',this)">🔍 Find Clinics</div>
+    <div class="ds-section">Results</div>
+    <div class="ds-item" onclick="showPage('leads',this)">📋 Lead Sheet <span class="ds-badge" id="dsBadgeLeads" style="display:none">0</span></div>
+    <div class="ds-item" onclick="showPage('history',this)">🕐 Search History <span class="ds-badge" id="dsBadgeHistory" style="display:none">0</span></div>
+    <div class="ds-item" onclick="showPage('starred',this)">⭐ Starred <span class="ds-badge" id="dsBadgeStarred" style="display:none">0</span></div>
+  </div>
+  <div class="ds-footer">
+    <div class="ds-webhook" onclick="openModal('webhook')">
+      <div class="ds-webhook-label"><div class="wstatus" id="dsStatusDot"></div> n8n Webhook</div>
+      <div class="ds-webhook-url" id="dsWebhookUrl">Click to configure...</div>
+    </div>
+  </div>
+</div>
+
+<div id="mainWrap" style="flex:1;display:flex;flex-direction:column;min-height:100vh">
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">NF</div>
+    <div>
+      <div class="logo-name">NestFlow</div>
+      <div class="logo-sub">LEAD ENGINE</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-badge">Leads: <span id="totalCount">0</span></div>
+    <div class="webhook-btn" onclick="openModal('webhook')">
+      <div class="wstatus off" id="mStatusDot"></div> Webhook
+    </div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="content">
+
+  <!-- SEARCH -->
+  <div class="page active" id="page-search">
+    <div class="tip">
+      <div class="tip-icon">💡</div>
+      <div class="tip-text">Sweet spot: rating <strong>3.0–4.2</strong>, reviews <strong>10–200</strong>. Low enough to need you. Established enough to pay.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Find Clinics</div>
+      <div class="card-sub">Trigger n8n to scrape Google Maps leads</div>
+
+      <div class="two-col">
+        <div class="form-field">
+          <label class="inp-label">Clinic Type</label>
+          <select class="inp" id="clinicType">
+            <option>All Clinics</option>
+            <option>Dental Clinic</option>
+            <option>Skin & Dermatology</option>
+            <option>General & Family</option>
+            <option>Eye Care Clinic</option>
+            <option>Ortho & Physio</option>
+            <option>Gynaecology</option>
+            <option>Paediatric</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="inp-label">City</label>
+          <select class="inp" id="city" onchange="toggleCustomCity()">
+            <option>Mumbai</option><option>Delhi</option><option>Bangalore</option>
+            <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+            <option>Ahmedabad</option><option>Kolkata</option><option>Jaipur</option>
+            <option>Surat</option><option>Lucknow</option><option>Indore</option>
+            <option>Nagpur</option><option>Bhopal</option>
+            <option value="custom">Other...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field" id="customCityWrap" style="display:none">
+        <label class="inp-label">Custom City</label>
+        <input class="inp" id="customCity" placeholder="e.g. Nashik, Vadodara"/>
+      </div>
+
+      <div class="two-col">
+        <div class="form-field">
+          <label class="inp-label">No. of Leads</label>
+          <select class="inp" id="numLeads">
+            <option>20</option><option>50</option><option>100</option><option>200</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="inp-label">Rating Range</label>
+          <div class="range-row">
+            <select class="inp" id="minRating" style="padding-right:8px">
+              <option value="0">Any</option>
+              <option value="2.5">2.5+</option>
+              <option value="3.0">3.0+</option>
+              <option value="3.5">3.5+</option>
+            </select>
+            <span class="range-sep">–</span>
+            <select class="inp" id="maxRating" style="padding-right:8px">
+              <option value="99">Any</option>
+              <option value="3.5">≤3.5</option>
+              <option value="4.0">≤4.0</option>
+              <option value="4.2" selected>≤4.2</option>
+              <option value="4.5">≤4.5</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="inp-label">Reviews Range</label>
+        <div class="range-row">
+          <select class="inp" id="minReviews">
+            <option value="0">Any min</option>
+            <option value="5">5+</option>
+            <option value="10" selected>10+</option>
+            <option value="25">25+</option>
+          </select>
+          <span class="range-sep">–</span>
+          <select class="inp" id="maxReviews">
+            <option value="999999">Any max</option>
+            <option value="50">≤50</option>
+            <option value="100">≤100</option>
+            <option value="200" selected>≤200</option>
+            <option value="500">≤500</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="searchBtn" onclick="runSearch()">
+        <span class="spinner" id="searchSpinner" style="display:none"></span>
+        <span id="searchBtnText">🔍 Search Clinics</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div class="page" id="page-leads">
+    <div class="stat-grid" id="statsGrid" style="display:none">
+      <div class="stat-card">
+        <div class="stat-glow" style="background:var(--accent)"></div>
+        <div class="stat-label">Total</div>
+        <div class="stat-value" id="sTotal" style="color:var(--accent)">0</div>
+        <div class="stat-sub">All leads</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-glow" style="background:var(--green)"></div>
+        <div class="stat-label">High</div>
+        <div class="stat-value" id="sHigh" style="color:var(--green)">0</div>
+        <div class="stat-sub">Best prospects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-glow" style="background:var(--amber)"></div>
+        <div class="stat-label">Starred</div>
+        <div class="stat-value" id="sStarred" style="color:var(--amber)">0</div>
+        <div class="stat-sub">Shortlisted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-glow" style="background:var(--green)"></div>
+        <div class="stat-label">Closed</div>
+        <div class="stat-value" id="sClosed" style="color:var(--green)">0</div>
+        <div class="stat-sub">Converted</div>
+      </div>
+    </div>
+
+    <div class="search-filter-bar">
+      <input class="inp" id="tableSearch" placeholder="Search leads..." oninput="renderLeads()"/>
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">↓ CSV</button>
+    </div>
+    <div class="filter-scroll">
+      <div class="fchip active" onclick="setFilter('all',this)">All</div>
+      <div class="fchip fstar" onclick="setFilter('starred',this)">⭐ Starred</div>
+      <div class="fchip fhigh" onclick="setFilter('High',this)">High Priority</div>
+      <div class="fchip fmed" onclick="setFilter('Medium',this)">Medium</div>
+      <div class="fchip flow" onclick="setFilter('Low',this)">Low</div>
+      <div class="fchip" onclick="setFilter('New',this)">New</div>
+      <div class="fchip" onclick="setFilter('Contacted',this)">Contacted</div>
+      <div class="fchip" onclick="setFilter('Follow Up',this)">Follow Up</div>
+      <div class="fchip" onclick="setFilter('Closed',this)">Closed</div>
+    </div>
+    <div id="leadsList"></div>
+  </div>
+
+  <!-- STARRED -->
+  <div class="page" id="page-starred">
+    <div class="card-title" style="margin-bottom:12px">⭐ Starred Leads</div>
+    <div id="starredList"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="page" id="page-history">
+    <div class="card-title" style="margin-bottom:12px">Search History</div>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bottomNav">
+  <div class="bnav-item active" onclick="showPage('search',this)" id="bn-search">
+    <div class="bnav-icon">🔍</div>
+    <div class="bnav-label">Search</div>
+  </div>
+  <div class="bnav-item" onclick="showPage('leads',this)" id="bn-leads">
+    <div class="bnav-dot" id="bndLeads">0</div>
+    <div class="bnav-icon">📋</div>
+    <div class="bnav-label">Leads</div>
+  </div>
+  <div class="bnav-item" onclick="showPage('starred',this)" id="bn-starred">
+    <div class="bnav-dot" id="bndStarred">0</div>
+    <div class="bnav-icon">⭐</div>
+    <div class="bnav-label">Starred</div>
+  </div>
+  <div class="bnav-item" onclick="showPage('history',this)" id="bn-history">
+    <div class="bnav-dot" id="bndHistory">0</div>
+    <div class="bnav-icon">🕐</div>
+    <div class="bnav-label">History</div>
+  </div>
+</div>
+
+</div><!-- mainWrap -->
+</div><!-- app -->
+
+<!-- WEBHOOK MODAL -->
+<div class="modal-overlay" id="modal-webhook">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">n8n Webhook</div>
+    <div class="modal-sub">Paste your n8n webhook URL. The app POSTs search params and receives leads back.</div>
+    <label class="inp-label">Webhook URL</label>
+    <input class="inp" id="webhookInp" placeholder="https://your-n8n.app/webhook/..." />
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('webhook')">Cancel</button>
+      <button class="modal-save" onclick="saveWebhook()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES MODAL -->
+<div class="modal-overlay" id="modal-notes">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Note</div>
+    <div class="modal-sub" id="notesModalSub">Notes for this lead</div>
+    <textarea class="inp" id="notesInp" style="resize:none;height:100px" placeholder="e.g. Called, no answer. Try Thursday morning."></textarea>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('notes')">Cancel</button>
+      <button class="modal-save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ── STATE ──
+let leads = JSON.parse(localStorage.getItem('nf3_leads')||'[]');
+let history = JSON.parse(localStorage.getItem('nf3_history')||'[]');
+let webhook = localStorage.getItem('nf3_webhook')||'';
+let activeFilter = 'all';
+let notesTargetId = null;
+
+// ── INIT ──
+function init(){
+  updateWebhookUI();
+  updateBadges();
+  renderLeads();
+  renderStarred();
+  renderHistory();
+}
+
+// ── WEBHOOK ──
+function updateWebhookUI(){
+  const on = webhook.startsWith('http');
+  ['mStatusDot','dsStatusDot'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.className='wstatus '+(on?'on':'off');
+  });
+  const du=document.getElementById('dsWebhookUrl');
+  if(du) du.textContent=on?webhook.replace('https://','').substring(0,32)+'...':'Click to configure...';
+}
+function saveWebhook(){
+  webhook=document.getElementById('webhookInp').value.trim();
+  localStorage.setItem('nf3_webhook',webhook);
+  updateWebhookUI(); closeModal('webhook');
+  toast('Webhook saved','success');
+}
+
+// ── NAVIGATION ──
+function showPage(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item,.ds-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el){el.classList.add('active');}
+  // sync desktop sidebar
+  const dsMap={search:0,leads:1,history:2,starred:3};
+  document.querySelectorAll('.ds-item').forEach((item,i)=>item.classList.remove('active'));
+  const dsItems=document.querySelectorAll('.ds-item');
+  if(page==='search'&&dsItems[0]) dsItems[0].classList.add('active');
+  if(page==='leads'&&dsItems[1]) dsItems[1].classList.add('active');
+  if(page==='history'&&dsItems[2]) dsItems[2].classList.add('active');
+  if(page==='starred'&&dsItems[3]) dsItems[3].classList.add('active');
+  if(page==='leads'){renderLeads();}
+  if(page==='starred'){renderStarred();}
+  if(page==='history'){renderHistory();}
+}
+
+// ── CUSTOM CITY ──
+function toggleCustomCity(){
+  const v=document.getElementById('city').value;
+  document.getElementById('customCityWrap').style.display=v==='custom'?'':'none';
+}
+
+// ── SEARCH ──
+async function runSearch(){
+  if(!webhook.startsWith('http')){toast('Configure webhook first','error');openModal('webhook');return;}
+  const cityVal=document.getElementById('city').value;
+  const city=cityVal==='custom'?document.getElementById('customCity').value.trim():cityVal;
+  if(!city){toast('Enter a city','error');return;}
+
+  const params={
+    'Clinic Type':document.getElementById('clinicType').value,
+    'City':city,
+    'Number of Leads':document.getElementById('numLeads').value,
+    'Minimum Rating':document.getElementById('minRating').value,
+    'Maximum Rating':document.getElementById('maxRating').value,
+    'Minimum Reviews':document.getElementById('minReviews').value,
+    'Maximum Reviews':document.getElementById('maxReviews').value,
+  };
+
+  const btn=document.getElementById('searchBtn');
+  const txt=document.getElementById('searchBtnText');
+  const sp=document.getElementById('searchSpinner');
+  btn.disabled=true; sp.style.display=''; txt.textContent='Searching...';
+  toast('Triggering n8n...','info');
+
+  try{
+    const res=await fetch(webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});
+    const data=await res.json();
+    let newLeads=Array.isArray(data)?data:(data.leads||data.results||[data]);
+    newLeads=newLeads.filter(l=>l&&l['Business Name']&&!l.error);
+    if(!newLeads.length){toast('No leads returned. Try different filters.','error');}
+    else{
+      const sid='NF-'+Date.now();
+      newLeads=newLeads.map(l=>({...l,_id:Date.now()+Math.random(),_sid:sid,_ts:Date.now(),_starred:false,_status:'New',_notes:''}));
+      leads=[...leads,...newLeads];
+      localStorage.setItem('nf3_leads',JSON.stringify(leads));
+      history.unshift({id:sid,clinicType:params['Clinic Type'],city,count:newLeads.length,ts:Date.now()});
+      localStorage.setItem('nf3_history',JSON.stringify(history));
+      updateBadges();
+      toast(newLeads.length+' leads found!','success');
+      setTimeout(()=>showPage('leads',document.getElementById('bn-leads')),800);
+    }
+  }catch(e){toast('Webhook error: '+e.message,'error');}
+
+  btn.disabled=false; sp.style.display='none'; txt.textContent='🔍 Search Clinics';
+}
+
+// ── LEADS ──
+function getFiltered(){
+  const q=(document.getElementById('tableSearch')?.value||'').toLowerCase();
+  return leads.filter(l=>{
+    if(activeFilter==='starred') return l._starred;
+    if(activeFilter==='High'||activeFilter==='Medium'||activeFilter==='Low') return l['Priority']===activeFilter;
+    if(['New','Contacted','Follow Up','Closed'].includes(activeFilter)) return l._status===activeFilter;
+    return true;
+  }).filter(l=>!q||(l['Business Name']||'').toLowerCase().includes(q)||(l['Address']||'').toLowerCase().includes(q));
+}
+
+function renderLeads(){
+  const list=document.getElementById('leadsList');
+  const filtered=getFiltered();
+  updateStats();
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">${leads.length?'No matching leads':'No leads yet'}</div><div class="empty-sub">${leads.length?'Try a different filter':'Run a search to find clinics'}</div></div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(l=>leadCardHTML(l)).join('');
+}
+
+function renderStarred(){
+  const list=document.getElementById('starredList');
+  const starred=leads.filter(l=>l._starred);
+  if(!starred.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">⭐</div><div class="empty-title">No starred leads</div><div class="empty-sub">Star leads you want to shortlist</div></div>`;
+    return;
+  }
+  list.innerHTML=starred.map(l=>leadCardHTML(l)).join('');
+}
+
+function leadCardHTML(l){
+  const p=l['Priority']||'Low';
+  const pc=p==='High'?'pill-green':p==='Medium'?'pill-amber':'pill-red';
+  const sc=l._status==='New'?'active-new':l._status==='Contacted'?'active-contacted':l._status==='Follow Up'?'active-followup':l._status==='Closed'?'active-closed':'';
+  const phone=(l['Phone']||'').replace("'","");
+  const wa=phone?`https://wa.me/${phone.replace(/[^0-9]/g,'')}?text=Hi, I wanted to discuss NestFlow for your clinic's Google reputation.`:'#';
+  const maps=l['Google Maps Link']||`https://maps.google.com?q=${encodeURIComponent((l['Business Name']||'')+(l['Address']?', '+l['Address']:''))}`;
+  const id=l._id;
+  return `<div class="lead-card${l._starred?' starred':''}" id="lc-${id}">
+    <div class="lead-card-top">
+      <div style="flex:1;min-width:0">
+        <div class="lead-name">${l['Business Name']||'Unknown'}</div>
+        <div class="lead-addr">${l['Address']||'—'}</div>
+      </div>
+      <button class="lead-star${l._starred?' active':''}" onclick="toggleStar('${id}')">⭐</button>
+    </div>
+    <div class="lead-meta">
+      ${l['Rating']?`<div class="rating-chip">★ ${l['Rating']}</div>`:''}
+      ${l['Reviews']?`<div class="reviews-chip">${l['Reviews']} reviews</div>`:''}
+      <span class="pill ${pc}">${p}</span>
+      ${l._status!=='New'?`<span class="pill ${l._status==='Closed'?'pill-green':l._status==='Contacted'?'pill-amber':'pill-purple'}">${l._status}</span>`:''}
+    </div>
+    <div class="lead-actions">
+      ${phone?`<a class="lead-action" href="tel:${phone}"><div class="lead-action-icon">📞</div><div class="lead-action-label">Call</div></a>`:'<div class="lead-action" style="opacity:.3"><div class="lead-action-icon">📞</div><div class="lead-action-label">Call</div></div>'}
+      ${phone?`<a class="lead-action" href="${wa}" target="_blank"><div class="lead-action-icon">💬</div><div class="lead-action-label">WhatsApp</div></a>`:'<div class="lead-action" style="opacity:.3"><div class="lead-action-icon">💬</div><div class="lead-action-label">WhatsApp</div></div>'}
+      <a class="lead-action" href="${maps}" target="_blank"><div class="lead-action-icon">🗺️</div><div class="lead-action-label">Maps</div></a>
+      <div class="lead-action" onclick="openNotes('${id}','${(l['Business Name']||'').replace(/'/g,'')}')" ><div class="lead-action-icon">📝</div><div class="lead-action-label">Note${l._notes?'*':''}</div></div>
+    </div>
+    <div class="lead-status-bar">
+      <button class="status-btn${l._status==='New'?' active-new':''}" onclick="setStatus('${id}','New')">New</button>
+      <button class="status-btn${l._status==='Contacted'?' active-contacted':''}" onclick="setStatus('${id}','Contacted')">Contacted</button>
+      <button class="status-btn${l._status==='Follow Up'?' active-followup':''}" onclick="setStatus('${id}','Follow Up')">Follow Up</button>
+      <button class="status-btn${l._status==='Closed'?' active-closed':''}" onclick="setStatus('${id}','Closed')">Closed</button>
+    </div>
+    ${l._notes?`<div style="margin-top:10px;padding:8px 10px;background:var(--surface);border-radius:var(--r-xs);font-size:12px;color:var(--t2);line-height:1.5">${l._notes}</div>`:''}
+  </div>`;
+}
+
+// ── STAR ──
+function toggleStar(id){
+  const l=leads.find(x=>String(x._id)===String(id));
+  if(!l)return;
+  l._starred=!l._starred;
+  saveleads();updateBadges();
+  renderLeads();renderStarred();
+}
+
+// ── STATUS ──
+function setStatus(id,status){
+  const l=leads.find(x=>String(x._id)===String(id));
+  if(!l)return;
+  l._status=status;
+  saveleads();
+  renderLeads();renderStarred();
+  updateStats();
+}
+
+// ── NOTES ──
+function openNotes(id,name){
+  notesTargetId=id;
+  const l=leads.find(x=>String(x._id)===String(id));
+  document.getElementById('notesModalSub').textContent=name;
+  document.getElementById('notesInp').value=l?l._notes:'';
+  openModal('notes');
+}
+function saveNote(){
+  const l=leads.find(x=>String(x._id)===String(notesTargetId));
+  if(l){l._notes=document.getElementById('notesInp').value.trim();saveleads();renderLeads();renderStarred();}
+  closeModal('notes');toast('Note saved','success');
+}
+
+// ── FILTER ──
+function setFilter(f,el){
+  activeFilter=f;
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderLeads();
+}
+
+// ── HISTORY ──
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  if(!history.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">🕐</div><div class="empty-title">No history yet</div><div class="empty-sub">Searches will appear here</div></div>`;
+    return;
+  }
+  list.innerHTML=history.map(s=>`
+    <div class="session-card">
+      <div class="session-title">${s.clinicType} — ${s.city}</div>
+      <div class="session-meta">${s.count} leads · ${new Date(s.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="session-actions">
+        <button class="btn btn-ghost btn-sm" onclick="exportSession('${s.id}')">↓ CSV</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSession('${s.id}')">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteSession(id){
+  leads=leads.filter(l=>l._sid!==id);
+  history=history.filter(s=>s.id!==id);
+  saveleads();localStorage.setItem('nf3_history',JSON.stringify(history));
+  updateBadges();renderLeads();renderStarred();renderHistory();
+  toast('Session removed','info');
+}
+
+// ── CSV ──
+function exportCSV(){
+  const filtered=getFiltered();
+  if(!filtered.length){toast('No leads to export','error');return;}
+  dlCSV(filtered,'nestflow-leads');
+}
+function exportSession(id){
+  const filtered=leads.filter(l=>l._sid===id);
+  const s=history.find(x=>x.id===id);
+  dlCSV(filtered,s?`nestflow-${s.clinicType}-${s.city}`.replace(/\s+/g,'-').toLowerCase():'nestflow-session');
+}
+function dlCSV(data,name){
+  const cols=['Business Name','Phone','Address','Rating','Reviews','Priority','_status','_notes','City','Clinic Type'];
+  const headers=['Business Name','Phone','Address','Rating','Reviews','Priority','Status','Notes','City','Clinic Type'];
+  const csv=[headers.join(','),...data.map(l=>cols.map(c=>`"${(l[c]||'').toString().replace("'","").replace(/"/g,'')}"` ).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=name+'.csv';a.click();
+  toast(`Exported ${data.length} leads`,'success');
+}
+
+// ── STATS ──
+function updateStats(){
+  const sg=document.getElementById('statsGrid');
+  sg.style.display=leads.length?'grid':'none';
+  document.getElementById('sTotal').textContent=leads.length;
+  document.getElementById('sHigh').textContent=leads.filter(l=>l['Priority']==='High').length;
+  document.getElementById('sStarred').textContent=leads.filter(l=>l._starred).length;
+  document.getElementById('sClosed').textContent=leads.filter(l=>l._status==='Closed').length;
+}
+
+// ── BADGES ──
+function updateBadges(){
+  const lc=leads.length;
+  const sc=leads.filter(l=>l._starred).length;
+  const hc=history.length;
+  document.getElementById('totalCount').textContent=lc;
+  // bottom nav dots
+  const bndL=document.getElementById('bndLeads');
+  bndL.textContent=lc;bndL.className='bnav-dot'+(lc?' show':'');
+  const bndS=document.getElementById('bndStarred');
+  bndS.textContent=sc;bndS.className='bnav-dot'+(sc?' show':'');
+  const bndH=document.getElementById('bndHistory');
+  bndH.textContent=hc;bndH.className='bnav-dot'+(hc?' show':'');
+  // desktop
+  ['dsBadgeLeads','dsBadgeHistory','dsBadgeStarred'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const counts=[lc,hc,sc];
+    el.textContent=counts[i];el.style.display=counts[i]?'':'none';
+  });
+}
+
+// ── SAVE ──
+function saveleads(){localStorage.setItem('nf3_leads',JSON.stringify(leads));}
+
+// ── MODALS ──
+function openModal(name){
+  if(name==='webhook') document.getElementById('webhookInp').value=webhook;
+  document.getElementById('modal-'+name).classList.add('open');
+}
+function closeModal(name){document.getElementById('modal-'+name).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── TOAST ──
+function toast(msg,type='info'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={success:'✓',error:'✕',info:'ℹ'};
+  t.innerHTML=`<span style="font-weight:700">${icons[type]}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+init();
+</script>
+</body>
+</html>
